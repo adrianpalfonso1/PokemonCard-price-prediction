@@ -57,8 +57,18 @@ def get_card(card_name, pkmn_set):
 
     image_url =  f"https://img.cardcorpus.com/s1/480/{image_id}.avif"
 
-    return set_id, card_id, image_url, variant
-    
+    rarity = selected_card["rarity"]
+
+    artists = selected_card["artists"]
+    artist = artists[0]["name"]
+
+    catData = {
+        "rarity" : rarity,
+        "artist" : artist
+    }
+
+    return set_id, card_id, image_url, variant, catData
+
 
 #Henter pris historikken fra Cardcorpus.com/ 
 def get_price_history(set_id, card_id):
@@ -69,12 +79,16 @@ def get_price_history(set_id, card_id):
 
 
 #Lager dataFrame
-def create_dataFrame(data, variant):
+def create_dataFrame(data, variant, catData):
     df = pd.DataFrame({
         "date" : pd.to_datetime(data["days"]),
         "cardmarket" : data["copies"][variant]["cardmarket"],
         "tcgplayer": data["copies"][variant]["tcgplayer"]
         })
+
+    df["rarity"] = catData["rarity"]
+    df["artist"] = catData["artist"]
+    df["variant"] = variant
 
     return df
     
@@ -131,18 +145,22 @@ def main():
     card_name = input("Card name: ")
     set_name = input("Set name: ")
 
-    set_id, card_id, image_url, variant = get_card(
+    set_id, card_id, image_url, variant, catData = get_card(
     card_name,
     set_name,
     )
 
     history = get_price_history(set_id, card_id)
 
-    df = create_dataFrame(history, variant)
+    df = create_dataFrame(history, variant, catData)
 
     image = get_cardImage(image_url)
 
     plot_price_history(df, image)
+
+    df = create_dataFrame(history, variant, catData)
+
+    df.to_csv(f"data/raw/{card_name}_{set_name}_price_history.csv", index=False)
 
 if __name__ == "__main__":
     main()
