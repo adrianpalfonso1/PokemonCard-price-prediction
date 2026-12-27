@@ -64,7 +64,8 @@ def get_card(card_name, pkmn_set):
 
     catData = {
         "rarity" : rarity,
-        "artist" : artist
+        "artist" : artist,
+        "image_url": image_url
     }
 
     return set_id, card_id, image_url, variant, catData
@@ -88,6 +89,7 @@ def create_dataFrame(data, variant, catData):
 
     df["rarity"] = catData["rarity"]
     df["artist"] = catData["artist"]
+    df["image_url"] = catData["image_url"]
     df["variant"] = variant
 
     return df
@@ -142,8 +144,8 @@ def plot_price_history(df, image):
 
 def main():
 
-    card_name = input("Card name: ")
-    set_name = input("Set name: ")
+    card_name = "Dragapult ex"
+    set_name = "twilight masquerade"
 
     set_id, card_id, image_url, variant, catData = get_card(
     card_name,

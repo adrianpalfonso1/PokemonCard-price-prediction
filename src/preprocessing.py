@@ -48,15 +48,16 @@ def create_features(df):
 def create_targest(df, horizon=30):
 
     df = df.copy()
-
     price = df["tcgplayer"]
 
-    df["targets"] = price.shift(-horizon) / price - 1
+    for day in range(1, horizon + 1):
+        
+        df[f"targets_{day}"] = price.shift(-day)
 
     return df 
 
 #Split data
-def split_data(df, horizion=30):
+def split_data(df, horizon=30):
     train_val, test = train_test_split(
         df,
         test_size=0.15,
@@ -69,14 +70,14 @@ def split_data(df, horizion=30):
         shuffle=False
     )
 
-    train = train.iloc[: -horizion].copy()
-    val = val.iloc[: -horizion].copy()
+    train = train.iloc[: -horizon].copy()
+    val = val.iloc[: -horizon].copy()
 
     return train, val, test 
 
 
 #Features og targets
-def separate_features_targets(df):
+def separate_features_targets(df, horizon=30):
 
     features = [
         "tcgplayer",
@@ -90,10 +91,14 @@ def separate_features_targets(df):
         "volatility_30d"
     ]
 
-    df = df.dropna(subset=features + ["targets"])
+    targets = [
+        f"targets_{day}" for day in range(1, horizon + 1)
+    ]
+
+    df = df.dropna(subset=features + targets)
 
     X = df[features]
-    y = df["targets"]
+    y = df[targets]
 
     return X, y
 
