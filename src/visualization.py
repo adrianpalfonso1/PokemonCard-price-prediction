@@ -41,8 +41,8 @@ def plot_predictions(y, y_pred, image, observation=0):
 def plot_learning_curve(samples, train_errors, val_errors):
     fig, ax = plt.subplots(figsize=(10, 6))
 
-    ax.plot(samples, train_errors)
-    ax.plot(samples, val_errors)
+    ax.plot(samples, train_errors, label="Training MAE")
+    ax.plot(samples, val_errors, label="Validation MAE")
 
     ax.set_xlabel("Numbers of samples")
     ax.set_ylabel("MAE (USD)")
