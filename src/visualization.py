@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox 
+import seaborn as sns
 
 def plot_predictions(y, y_pred, image, observation=0):
 
@@ -36,6 +37,42 @@ def plot_predictions(y, y_pred, image, observation=0):
     ax.grid()
 
     return fig, ax 
+
+def plot_learning_curve(samples, train_errors, val_errors):
+    fig, ax = plt.subplots(figsize=(10, 6))
+
+    ax.plot(samples, train_errors)
+    ax.plot(samples, val_errors)
+
+    ax.set_xlabel("Numbers of samples")
+    ax.set_ylabel("MAE (USD)")
+    ax.set_title("Learning curve")
+
+    ax.legend()
+    ax.grid(alpha=0.3)
+
+    return fig, ax
+
+def plot_correlation_matrix(X_train):
+    correlation = X_train.corr()
+
+    plt.figure(figsize=(10, 8))
+
+    sns.heatmap(
+        correlation,
+        annot=True,
+        cmap="coolwarm",
+        fmt=".2f",
+        vmin=1,
+        vmax=1
+    )
+
+    plt.show()
+
+    return
+
+
+
 
 
                      
