@@ -104,7 +104,7 @@ def separate_features_targets(df, horizon=30):
 
 def main():
 
-    file_path = "data/raw/dragapult ex_twilight masquerade_price_history.csv"
+    file_path = "data/raw/pikachu_base set_price_history.csv"
 
     df = load_data(file_path)
 
@@ -113,7 +113,7 @@ def main():
     df = create_targest(df, horizon=30)
 
     df.to_csv(
-        "data/processed/dragapult_processed_data.csv",
+        "data/processed/pikachu_baseset_processed_data.csv",
         index=False
     )
 

@@ -144,8 +144,8 @@ def plot_price_history(df, image):
 
 def main():
 
-    card_name = "Dragapult ex"
-    set_name = "twilight masquerade"
+    card_name = "pikachu"
+    set_name = "base set"
 
     set_id, card_id, image_url, variant, catData = get_card(
     card_name,
