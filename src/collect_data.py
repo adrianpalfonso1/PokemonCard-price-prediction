@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 from matplotlib.offsetbox import OffsetImage , AnnotationBbox
 from PIL import Image
 from io import BytesIO
+from pathlib import Path
 
 #Brukeren sender en forespørsel om spesifikt pokemon-kort, tar inn både navn, set og variant
 #Bør implementers en søke mekansime slik at brukeren får opp bilde av koret.
@@ -74,9 +75,12 @@ def get_card(card_name, pkmn_set):
 #Henter pris historikken fra Cardcorpus.com/ 
 def get_price_history(set_id, card_id):
 
-    data = requests.get(f"https://prices.cardcorpus.com/history/{set_id}/{card_id}.json").json() 
+    url = f"https://prices.cardcorpus.com/history/{set_id}/{card_id}.json"
 
-    return data
+    response = requests.get(url)
+    response.raise_for_status()
+
+    return response.json()
 
 
 #Lager dataFrame
@@ -104,6 +108,23 @@ def get_cardImage(image_url):
 
     return image
 
+def save_raw_data(card_name, set_name):
+    set_id, card_id, image_url, variant, catData = get_card(
+        card_name, set_name
+    )
+
+    history = get_price_history(set_id, card_id)
+
+    df = create_dataFrame(history, variant, catData)
+
+    raw_dir = Path(__file__).resolve().parent.parent / "data" / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+
+    file_path = raw_dir / f"{card_name}_{set_name}_{card_id}_price_history.csv"
+
+    df.to_csv(file_path, index=False)
+
+    return file_path
 
 def plot_price_history(df, image):
 
@@ -144,25 +165,10 @@ def plot_price_history(df, image):
 
 def main():
 
-    card_name = "pikachu"
-    set_name = "base set"
+    card_name = "pikachu ex"
+    set_name = "surging sparks"
 
-    set_id, card_id, image_url, variant, catData = get_card(
-    card_name,
-    set_name,
-    )
-
-    history = get_price_history(set_id, card_id)
-
-    df = create_dataFrame(history, variant, catData)
-
-    image = get_cardImage(image_url)
-
-    plot_price_history(df, image)
-
-    df = create_dataFrame(history, variant, catData)
-
-    df.to_csv(f"data/raw/{card_name}_{set_name}_price_history.csv", index=False)
+    save_raw_data(card_name, set_name)
 
 if __name__ == "__main__":
     main()

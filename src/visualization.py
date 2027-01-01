@@ -1,3 +1,4 @@
+import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox 
@@ -53,6 +54,37 @@ def plot_learning_curve(samples, train_errors, val_errors):
 
     return fig, ax
 
+def plot_future_predictions(df, predictions):
+
+    df = df.copy()
+    df["date"] = pd.to_datetime(df["date"])
+    df = df.sort_values("date")
+
+    historical = df.tail(90)
+
+    fig, ax = plt.subplots(figsize=(12, 6))
+
+    ax.plot(historical["date"], historical["tcgplayer"],
+            label="Historical price")
+
+    ax.plot(predictions["date"], predictions["predicted_price"],
+            label="Predicted price", linestyle="--")
+
+    ax.axvline(predictions["date"].iloc[0] - pd.Timedelta(days=1),
+               color="gray", linestyle=":", label="Forecast start")
+
+    ax.set_xlabel("Date")
+    ax.set_ylabel("Price (USD)")
+    ax.set_title("30-Day Price Forecast")
+
+    ax.legend()
+    ax.grid(alpha=0.3)
+
+    fig.autofmt_xdate()
+    fig.tight_layout()
+
+    return fig, ax
+
 def plot_correlation_matrix(X_train):
     correlation = X_train.corr()
 
@@ -63,16 +95,30 @@ def plot_correlation_matrix(X_train):
         annot=True,
         cmap="coolwarm",
         fmt=".2f",
-        vmin=1,
+        vmin=-1,
         vmax=1
     )
 
     plt.show()
 
-    return
+    return 
 
+def plot_ma_curve(df):
 
+    fig, ax = plt.subplots(figsize=(8,4))
 
+    ax.plot(df["date"], df["tcgplayer"], label='Actual price', alpha=0.5)
+    ax.plot(df['date'], df['MA_7'], label='7-day moving average')
+    ax.plot(df['date'], df['MA_30'], label='30-day moving average')
 
+    ax.set_xlabel('Date')
+    ax.set_ylabel('Price (USD)')
+    ax.set_title('Historical Price and Moving Average')
 
-                     
+    ax.legend()
+    ax.grid(alpha=0.3)
+
+    fig.autofmt_xdate()
+    fig.tight_layout()
+
+    return fig, ax

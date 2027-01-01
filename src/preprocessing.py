@@ -1,5 +1,6 @@
 #Libraries
 import pandas as pd
+from pathlib import Path
 from sklearn.model_selection import train_test_split
 
 
@@ -102,24 +103,30 @@ def separate_features_targets(df, horizon=30):
 
     return X, y
 
-def main():
+def save_processed_data(raw_path, horizon=30):
 
-    file_path = "data/raw/pikachu_base set_price_history.csv"
-
-    df = load_data(file_path)
+    df = load_data(raw_path)
 
     df = clean_data(df)
     df = create_features(df)
-    df = create_targest(df, horizon=30)
+    df = create_targest(df, horizon)
 
-    df.to_csv(
-        "data/processed/pikachu_baseset_processed_data.csv",
-        index=False
+    processed_dir = Path(__file__).resolve().parent.parent / "data" / "processed"
+    processed_dir.mkdir(parents=True, exist_ok=True)
+
+    filename = Path(raw_path).stem.replace(
+        "price_history", "processed_data"
     )
 
-    #Sjekk
-    print(df.tail(7))
-    print(df.isna().sum())
+    processed_path = processed_dir / f"{filename}.csv"
+
+    df.to_csv(processed_path, index=False)
+
+    return processed_path
+
+def main():
+
+    save_processed_data("data/raw/pikachu ex_surging sparks_219_price_history.csv")
 
 if __name__ == "__main__":
     main()
